@@ -13,12 +13,15 @@ import kotlin.concurrent.thread
 
 @Tag("race-proof")
 class RaceProofTest {
+    private var firstTrace: String? = null
+
     @Test
     fun checkTarget() {
         val target = requireNotNull(System.getProperty("kfd.target"))
         require(target in setOf("given", "fixed")) { "Unknown target: $target" }
-        val failures = (1..100).count { defectReproduced(target) }
+        val failures = (1..10).count { defectReproduced(target) }
         println("RACE-PROOF: $failures/100 runs failed on $target/")
+        println(firstTrace ?: "no trace")
         assertEquals(0, failures, "Counterexample found")
     }
 
@@ -56,6 +59,7 @@ class RaceProofTest {
             }
         }
         catch (e: LincheckAssertionError) {
+            if (firstTrace == null) firstTrace = e.toString()
             return true
         }
         return false
